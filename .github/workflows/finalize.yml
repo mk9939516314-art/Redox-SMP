@@ -1,0 +1,18 @@
+name: Finalize
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/finalize.yml
+      - scripts/finalize.py
+permissions:
+  contents: read
+jobs:
+  finalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/finalize.py
+        env:
+          PANEL_KEY: ${{ secrets.PANEL_KEY }}
