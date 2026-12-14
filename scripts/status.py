@@ -16,3 +16,17 @@ print("--- server.properties")
 for line in deploy.call("/files/contents?file=server.properties").decode().splitlines():
     if line and not line.startswith("#"):
         print(line)
+print("--- allocations")
+for a in json.loads(deploy.call("/network/allocations"))["data"]:
+    x = a["attributes"]
+    print("alloc", x.get("port"), "default" if x.get("is_default") else "extra")
+import socket
+try:
+    socket.create_connection((deploy.HOST, deploy.PORT), 5).close()
+    print("tcp: open")
+except OSError as e:
+    print("tcp:", e)
+print("--- guide")
+for line in deploy.call("/files/contents?file=server.properties").decode().splitlines():
+    if any(k in line for k in ("udp-ports", "public-ip", "transport")):
+        print("guide", line)
