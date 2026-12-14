@@ -1,0 +1,14 @@
+"""Read-only: server state, launcher log, root files and a Bedrock ping."""
+import json
+import deploy
+
+print("state:", deploy.state())
+for x in json.loads(deploy.call("/resources"))["attributes"]["resources"].items():
+    print(x)
+try:
+    print(deploy.call("/files/contents?file=bedrock-launcher.log").decode("utf-8", "replace")[-6000:])
+except Exception as e:
+    print("log:", e)
+for f in json.loads(deploy.call("/files/list?directory=%2F"))["data"]:
+    print(f["attributes"]["name"], f["attributes"]["size"])
+print("ping:", deploy.ping())

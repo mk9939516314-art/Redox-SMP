@@ -40,27 +40,32 @@ def ping():
     return f"no reply ({last})"
 
 
-if state() != "offline":
-    raise SystemExit("Server is not offline; leaving it alone")
-with open("server.jar", "rb") as f:
-    call("/files/write?file=server.jar", f.read(), "application/octet-stream")
-print("uploaded server.jar")
-call("/power", json.dumps({"signal": "start"}).encode())
-print("start sent")
+def main():
+    if state() != "offline":
+        raise SystemExit("Server is not offline; leaving it alone")
+    with open("server.jar", "rb") as f:
+        call("/files/write?file=server.jar", f.read(), "application/octet-stream")
+    print("uploaded server.jar")
+    call("/power", json.dumps({"signal": "start"}).encode())
+    print("start sent")
 
-log = ""
-for _ in range(36):
-    time.sleep(10)
-    try:
-        log = call("/files/contents?file=bedrock-launcher.log").decode("utf-8", "replace")
-    except urllib.error.HTTPError:
-        pass
-    now = state()
-    print("state:", now)
-    if "Server started" in log or "ERROR" in log or "exited with code" in log or now == "offline":
-        break
-time.sleep(5)
-print("--- log ---")
-print(log[-6000:])
-print("--- ping ---")
-print(ping())
+    log = ""
+    for attempt in range(36):
+        time.sleep(10)
+        try:
+            log = call("/files/contents?file=bedrock-launcher.log").decode("utf-8", "replace")
+        except urllib.error.HTTPError:
+            pass
+        now = state()
+        print("state:", now)
+        if "Server started" in log or "ERROR" in log or "exited with code" in log or (now == "offline" and attempt >= 3):
+            break
+    time.sleep(5)
+    print("--- log ---")
+    print(log[-6000:])
+    print("--- ping ---")
+    print(ping())
+
+
+if __name__ == "__main__":
+    main()
