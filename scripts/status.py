@@ -12,3 +12,7 @@ except Exception as e:
 for f in json.loads(deploy.call("/files/list?directory=%2F"))["data"]:
     print(f["attributes"]["name"], f["attributes"]["size"])
 print("ping:", deploy.ping())
+print("--- server.properties")
+for line in deploy.call("/files/contents?file=server.properties").decode().splitlines():
+    if line and not line.startswith("#"):
+        print(line)
