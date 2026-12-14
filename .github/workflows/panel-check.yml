@@ -1,0 +1,18 @@
+name: Panel check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/panel-check.yml
+      - scripts/panel_check.py
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/panel_check.py
+        env:
+          PANEL_KEY: ${{ secrets.PANEL_KEY }}
