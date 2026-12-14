@@ -1,0 +1,27 @@
+name: Deploy Bedrock
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/deploy.yml
+      - launcher/**
+      - scripts/deploy.py
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          mkdir build
+          javac -d build launcher/Launcher.java
+          jar --create --file server.jar --main-class Launcher -C build .
+      - run: python3 scripts/deploy.py
+        env:
+          PANEL_KEY: ${{ secrets.PANEL_KEY }}
